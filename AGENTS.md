@@ -33,7 +33,9 @@ use the editor.
 
 ## SpendWise architecture
 
-- Keep all finance state in FinanceProvider and persist a validated snapshot to browser storage after hydration; this app explicitly uses on-device storage instead of accounts or a remote database.
+- Keep finance and optional account state in FinanceProvider; isolate local-only storage from user-scoped cloud caches so signing out never exposes or imports account data.
+- Sync validated snapshots through the owner-scoped version-check RPC with three-way merging, persisted pending edits and online/focus retries; this prevents stale devices from overwriting unrelated changes or resurrecting deletions.
+- Keep all finance screens public for local-only use; authenticate cloud reads/writes with RLS, and require an explicit local-data import to avoid uploading device data or samples automatically.
 - Keep financial calculations in browser-safe pure helpers and test them independently; the same totals must power all views.
 - Use separate TanStack content routes inside AppShell; navigation and page metadata must remain route-specific.
 - Resolve semantic chart color tokens inside the canvas effect and destroy Chart.js instances on cleanup; charts must respond to theme and transaction changes without SSR browser access.

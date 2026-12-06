@@ -1,0 +1,15 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, display_name text NOT NULL DEFAULT 'Student', contact_email text NOT NULL DEFAULT '');
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles TO authenticated;
+GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_profile ON public.profiles TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
+CREATE FUNCTION public.create_spendwise_profile() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN INSERT INTO public.profiles(id) VALUES (NEW.id); RETURN NEW; END; $$;
+CREATE TRIGGER spendwise_profile_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_spendwise_profile();
+CREATE TABLE public.finance_snapshots (user_id uuid PRIMARY KEY, snapshot jsonb NOT NULL, version integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.finance_snapshots TO authenticated;
+GRANT ALL ON public.finance_snapshots TO service_role;
+ALTER TABLE public.finance_snapshots ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_finances ON public.finance_snapshots TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE FUNCTION public.save_finance_snapshot(payload jsonb, expected_version integer) RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$ DECLARE affected integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'Sign in required'; END IF; IF jsonb_typeof(payload->'transactions') IS DISTINCT FROM 'array' OR jsonb_typeof(payload->'settings') IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'Invalid snapshot'; END IF; IF expected_version = 0 THEN INSERT INTO public.finance_snapshots(user_id,snapshot) VALUES(auth.uid(),payload) ON CONFLICT DO NOTHING; ELSE UPDATE public.finance_snapshots SET snapshot=payload, version=version+1,updated_at=now() WHERE user_id=auth.uid() AND version=expected_version; END IF; GET DIAGNOSTICS affected = ROW_COUNT; IF affected > 0 THEN INSERT INTO public.profiles(id,display_name,contact_email) VALUES(auth.uid(),COALESCE(payload->'settings'->>'name','Student'),COALESCE(payload->'settings'->>'email','')) ON CONFLICT(id) DO UPDATE SET display_name=EXCLUDED.display_name, contact_email=EXCLUDED.contact_email; END IF; RETURN affected > 0; END; $$;
+REVOKE ALL ON FUNCTION public.save_finance_snapshot(jsonb,integer) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.save_finance_snapshot(jsonb,integer) TO authenticated;

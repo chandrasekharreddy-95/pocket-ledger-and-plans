@@ -6,3 +6,7 @@
 - [x] Monthly budgets and savings goals
 - [x] Profile, currency, theme and data reset
 - [x] Tests, mobile verification and Windows instructions
+- [ ] Optional accounts, confirmation and password recovery
+- [ ] Private cloud sync with separate local-only data and explicit import
+- [ ] Sync personal profile and preferences
+- [ ] Test cross-device sync, isolation, offline retry and mobile account controls

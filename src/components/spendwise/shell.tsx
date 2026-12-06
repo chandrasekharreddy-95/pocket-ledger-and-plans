@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   GraduationCap,
   Sparkles,
+  Cloud,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFinance } from "./store";
@@ -28,8 +29,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobile, setMobile] = useState(false);
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const { settings, storageError } = useFinance();
-  const title = nav.find((n) => n.to === pathname)?.label ?? "Add transaction";
+  const { settings, storageError, user, syncStatus } = useFinance();
+  const title = nav.find((n) => n.to === pathname)?.label ?? "Account";
   return (
     <div className={`app-shell ${collapsed ? "sidebar-mini" : ""}`}>
       <aside className={`app-sidebar ${mobile ? "mobile-open" : ""}`}>
@@ -48,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
           <div>
             <b>Student workspace</b>
-            <small>Personal account</small>
+            <small>{user ? "Cloud account" : "Local only"}</small>
           </div>
           <ChevronDown size={14} />
         </div>
@@ -85,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="avatar">{settings.name.slice(0, 1).toUpperCase() || "S"}</span>
             <div>
               <b>{settings.name}</b>
-              <small>Student account</small>
+              <small>{user ? "Cloud account" : "Local only"}</small>
             </div>
             <Button asChild variant="ghost" size="icon" title="Account settings">
               <Link to="/settings">
@@ -119,6 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               Personal workspace
             </span>
             <span className="topbar-divider" />
+            {!user && <Button variant="outline" asChild><Link to="/auth"><Cloud size={16} />Sign in</Link></Button>}
             <Button variant="ghost" asChild className="profile-button">
               <Link to="/settings">
                 <span className="avatar">{settings.name.slice(0, 1).toUpperCase() || "S"}</span>
@@ -138,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <footer className="page-footer">
             <span>Made for student life. Built for better habits.</span>
             <span>
-              <span className="status-dot" /> All changes saved on this device
+              <span className="status-dot" /> {user ? syncStatus : "Local only · saved on this device"}
             </span>
           </footer>
         </main>

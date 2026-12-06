@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { useFinance, useMoney } from "./store";
 import { totals, goalProgress, budgetStatus, categories } from "@/lib/finance";
 import { BudgetOverview, MonthPicker, currentMonth } from "./dashboard";
+import { AccountSettings } from "./account";
 export function BudgetPage() {
   const { settings, updateSettings, transactions } = useFinance();
   const money = useMoney();
@@ -251,7 +252,7 @@ export function SavingsPage() {
   );
 }
 export function SettingsPage() {
-  const { settings, updateSettings, clear } = useFinance();
+  const { settings, updateSettings, clear, user } = useFinance();
   const [saved, setSaved] = useState(false);
   const [confirm, setConfirm] = useState(false);
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -276,8 +277,9 @@ export function SettingsPage() {
           <p>A few little things to make SpendWise yours.</p>
         </div>
       </div>
+      <AccountSettings />
       <div className="settings-layout">
-        <form className="panel" onSubmit={submit}>
+        <form key={JSON.stringify(settings)} className="panel" onSubmit={submit}>
           <div className="section-heading">
             <div>
               <h2>Personal profile</h2>
@@ -357,7 +359,7 @@ export function SettingsPage() {
             <div className="section-heading">
               <div>
                 <h2>Start fresh</h2>
-                <p>Your data stays on this device</p>
+                <p>{user ? "Changes sync to all your devices" : "Your data stays on this device"}</p>
               </div>
             </div>
             <div className="settings-body">
@@ -380,7 +382,7 @@ export function SettingsPage() {
         <DialogContent>
           <DialogTitle>Clear all transactions?</DialogTitle>
           <DialogDescription>
-            This permanently removes all your transactions from this device. This cannot be undone.
+            {user ? "This permanently removes all transactions from this account and all synced devices. Your local-only workspace is not affected." : "This permanently removes all your local-only transactions from this device."} This cannot be undone.
           </DialogDescription>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setConfirm(false)}>

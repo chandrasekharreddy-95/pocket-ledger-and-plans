@@ -1,6 +1,6 @@
 # Run SpendWise on Windows 11
 
-SpendWise is a complete React application built with TanStack Start and Vite. It uses HTML, CSS and TypeScript (JavaScript with types) and Chart.js. Financial data is stored only in your browser’s LocalStorage; there is no login or cloud synchronization.
+SpendWise is a complete React application built with TanStack Start and Vite. It uses HTML, CSS and TypeScript (JavaScript with types) and Chart.js. You can use it local-only in your browser, or sign in to sync spending, budget, savings goal, preferences and profile across devices.
 
 ## 1. Get the project
 
@@ -43,6 +43,6 @@ bun run test
 
 ## Your data
 
-Sample transactions appear on your first visit. Add, edit or delete transactions from the Transactions page. Refreshing preserves your changes on the same browser and origin. Private browsing, clearing browser storage or switching devices will not preserve those records. Settings → Clear transaction data removes transactions permanently. Currency changes relabel values; they do not convert amounts. Savings are the nonnegative lifetime income-minus-expenses surplus. The monthly budget limit applies independently to each calendar month.
+Sample transactions appear on your first visit. Add, edit or delete transactions from the Transactions page. Refreshing preserves your changes on the same browser and origin. Local-only records stay in that browser. Signed-in records sync across devices; use Settings → Import local data to copy local records into an account. Settings → Clear transaction data removes transactions permanently. Currency changes relabel values; they do not convert amounts. Savings are the nonnegative lifetime income-minus-expenses surplus. The monthly budget limit applies independently to each calendar month.
 
 For a production build, use `bun run build`. Production hosting must support TanStack Start’s server runtime; opening a source HTML file directly will not run this application.

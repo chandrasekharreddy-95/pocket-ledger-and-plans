@@ -359,7 +359,9 @@ export function SettingsPage() {
             <div className="section-heading">
               <div>
                 <h2>Start fresh</h2>
-                <p>{user ? "Changes sync to all your devices" : "Your data stays on this device"}</p>
+                <p>
+                  {user ? "Changes sync to all your devices" : "Your data stays on this device"}
+                </p>
               </div>
             </div>
             <div className="settings-body">
@@ -382,7 +384,10 @@ export function SettingsPage() {
         <DialogContent>
           <DialogTitle>Clear all transactions?</DialogTitle>
           <DialogDescription>
-            {user ? "This permanently removes all transactions from this account and all synced devices. Your local-only workspace is not affected." : "This permanently removes all your local-only transactions from this device."} This cannot be undone.
+            {user
+              ? "This permanently removes all transactions from this account and all synced devices. Your local-only workspace is not affected."
+              : "This permanently removes all your local-only transactions from this device."}{" "}
+            This cannot be undone.
           </DialogDescription>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setConfirm(false)}>

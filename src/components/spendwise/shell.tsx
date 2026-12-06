@@ -120,7 +120,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               Personal workspace
             </span>
             <span className="topbar-divider" />
-            {!user && <Button variant="outline" asChild><Link to="/auth"><Cloud size={16} />Sign in</Link></Button>}
+            {!user && (
+              <Button variant="outline" asChild>
+                <Link to="/auth">
+                  <Cloud size={16} />
+                  Sign in
+                </Link>
+              </Button>
+            )}
             <Button variant="ghost" asChild className="profile-button">
               <Link to="/settings">
                 <span className="avatar">{settings.name.slice(0, 1).toUpperCase() || "S"}</span>
@@ -140,7 +147,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <footer className="page-footer">
             <span>Made for student life. Built for better habits.</span>
             <span>
-              <span className="status-dot" /> {user ? syncStatus : "Local only · saved on this device"}
+              <span className="status-dot" />{" "}
+              {user ? syncStatus : "Local only · saved on this device"}
             </span>
           </footer>
         </main>
